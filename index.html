@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Popmix · ton DJ de poche</title>
+<meta name="description" content="Ton DJ de poche : ta musique Spotify, des enchaînements, des pop-up de sons, un blind test et un karaoké.">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Popmix">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/fix.css">
+<link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Popmix</div>
+  <button class="icon-btn" id="settingsBtn" aria-label="Réglages"><span class="ti ti-set"></span></button>
+</header>
+
+<main>
+  <!-- ACCUEIL -->
+  <section class="view active" id="view-home" aria-label="Accueil">
+    <h1 id="hello">Bonsoir</h1>
+    <div id="spConnectCard" class="connect-card" hidden>
+      <div><strong>Branche ton Spotify</strong><p class="muted small">Tes playlists, tes titres likés et tes artistes du moment, joués en entier.</p></div>
+      <button class="btn" id="spConnectGo">Connecter</button>
+    </div>
+    <div class="party-card">
+      <p class="eyebrow">Préparer une soirée</p>
+      <h2>Ta soirée, construite pour monter puis redescendre</h2>
+      <label class="lbl">Le type de soirée</label>
+      <div class="picks" id="pType">
+        <button data-v="apero">Apéro</button><button data-v="diner">Dîner</button><button data-v="dansante" class="on">Soirée dansante</button>
+        <button data-v="anniv">Anniversaire</button><button data-v="afterwork">Afterwork</button><button data-v="before">Before</button>
+      </div>
+      <label class="lbl">La couleur musicale</label>
+      <div class="picks" id="pStyle">
+        <button data-v="mix" class="on">Un peu de tout</button><button data-v="pop">Pop</button><button data-v="rap">Rap &amp; R&amp;B</button>
+        <button data-v="electro">Électro &amp; house</button><button data-v="retro">Années 80-2000</button><button data-v="latino">Latino &amp; afro</button><button data-v="fr">Chanson française</button>
+      </div>
+      <div class="party-row">
+        <div><label class="lbl">Durée</label>
+          <div class="seg" id="pDur"><button data-v="60">1 h</button><button data-v="120">2 h</button><button data-v="180" class="on">3 h</button><button data-v="240">4 h</button><button data-v="300">5 h</button></div></div>
+        <div><label class="lbl" for="pStart">Début</label><input type="time" id="pStart" value="21:00"></div>
+      </div>
+      <label class="check" id="pMineWrap" hidden><input type="checkbox" id="pMine" checked> Selon mes goûts Spotify (recommandé)</label>
+      <p class="muted small" id="pTaste"></p>
+      <button class="btn big" id="pGo">Construire ma soirée</button>
+    </div>
+    <div id="homeRows"></div>
+  </section>
+
+  <!-- SOIREE -->
+  <section class="view" id="view-party" aria-label="Ta soirée">
+    <button class="link" id="partyBack">← Accueil</button>
+    <div id="partyOut"></div>
+  </section>
+
+  <!-- RECHERCHE -->
+  <section class="view" id="view-search" aria-label="Rechercher">
+    <h1>Rechercher</h1>
+    <input id="searchQ" class="search-input" placeholder="Artistes, titres ou playlists" enterkeyhint="search" autocomplete="off">
+    <div id="searchOut"><p class="muted small" id="searchHint"></p></div>
+  </section>
+
+  <!-- LISTE (playlist, mix, artiste) -->
+  <section class="view" id="view-list" aria-label="Liste">
+    <button class="link" id="listBack">← Retour</button>
+    <div class="list-head">
+      <img id="listCover" alt="">
+      <div><p class="eyebrow" id="listKind"></p><h1 id="listTitle"></h1><p class="muted small" id="listSub"></p></div>
+    </div>
+    <div class="list-actions">
+      <button class="play-big" id="listPlay" aria-label="Lecture"></button>
+      <button class="chip-btn" id="listShuffle">Aléatoire</button>
+      <button class="chip-btn" id="listQueue">Ajouter à la file</button>
+    </div>
+    <div id="listTracks"></div>
+  </section>
+
+  <!-- EN COURS (mix) -->
+  <section class="view" id="view-now" aria-label="En cours">
+    <div class="seg engine" id="engineSeg">
+      <button data-v="sp">Spotify · titres entiers</button><button data-v="dj">Mix DJ · extraits</button>
+    </div>
+    <p class="muted small" id="engineNote"></p>
+
+    <div id="mixEmpty" class="empty">
+      <h1>Rien ne joue</h1>
+      <p class="muted">Lance une playlist depuis l’accueil, ou pop up un premier son : Popmix construit la suite autour.</p>
+      <button class="btn big" data-pop>Pop up un son</button>
+    </div>
+
+    <div id="mixLive" hidden>
+      <div class="deck">
+        <canvas id="viz" aria-hidden="true"></canvas>
+        <div class="now">
+          <img id="nowCover" alt="">
+          <div class="nowtxt">
+            <p class="eyebrow" id="nowState">En cours</p>
+            <h2 id="nowTitle"></h2>
+            <p class="muted" id="nowArtist"></p>
+            <div class="chips" id="nowChips"></div>
+          </div>
+        </div>
+        <div class="progress"><div id="nowBar"></div></div>
+        <div class="trans-live" id="transLive" hidden></div>
+        <div class="controls">
+          <button class="round" id="playBtn" aria-label="Pause"></button>
+          <button class="btn grow" data-pop>Pop up un son</button>
+          <button class="round" id="nextBtn" aria-label="Enchaîner maintenant"></button>
+        </div>
+      </div>
+      <div class="rate-row">
+        <button class="chip-btn" id="likeBtn" aria-pressed="false">♥ J’aime</button>
+        <button class="chip-btn" id="banBtn">✕ J’aime pas, ne plus le passer</button>
+      </div>
+
+      <details class="panel dj" id="djPanel" open>
+        <summary>Table DJ</summary>
+        <div class="bpm-row">
+          <div><b id="djBpm">–</b><small>BPM en cours</small></div>
+          <div><b id="djNextBpm">–</b><small>BPM suivant</small></div>
+          <div><b id="djLeft">–</b><small>avant la transition</small></div>
+        </div>
+        <p class="muted small" id="djNote" hidden>Ces commandes agissent en mode « Mix DJ ». En mode Spotify, c’est l’appli Spotify qui joue le son. <button class="link" id="djToDj">Passer en mode Mix DJ</button></p>
+        <div id="djCtl">
+          <label class="lbl" for="djPitch">Tempo <output id="djPitchOut">0 %</output></label>
+          <input type="range" id="djPitch" min="-8" max="8" step="0.5" value="0">
+          <label class="lbl" for="djFilt">Filtre <output id="djFiltOut">neutre</output></label>
+          <input type="range" id="djFilt" min="-100" max="100" step="1" value="0">
+          <label class="lbl" for="djBass">Basses <output id="djBassOut">0 dB</output></label>
+          <input type="range" id="djBass" min="-24" max="6" step="1" value="0">
+          <div class="dj-btns">
+            <button class="chip-btn" id="djEcho">Écho</button>
+            <button class="chip-btn" id="djSync" aria-pressed="true">Sync tempo</button>
+            <button class="chip-btn" id="djBeat" aria-pressed="true">Sur la mesure</button>
+            <button class="chip-btn" id="djReset">Tout remettre à zéro</button>
+          </div>
+          <label class="lbl">Prochaine transition</label>
+          <div class="picks" id="djStyle"></div>
+          <label class="lbl" for="djDur">Durée des transitions <output id="djDurOut">8 s</output></label>
+          <input type="range" id="djDur" min="1" max="16" step="1" value="8">
+        </div>
+      </details>
+
+      <div class="feedback" id="feedback" hidden></div>
+
+      <div class="qhead"><h3>À suivre</h3><span class="muted small" id="nextTrans"></span></div>
+      <ol class="queue" id="queue"></ol>
+    </div>
+
+    <details class="panel" id="importPanel">
+      <summary>Importer une playlist ou mes fichiers</summary>
+      <div class="stack">
+        <label class="lbl" for="plUrl">Lien de playlist Deezer ou Spotify</label>
+        <div class="row"><input id="plUrl" placeholder="https://open.spotify.com/playlist/…" inputmode="url"><button class="btn ghost" id="plImport">Importer</button></div>
+        <label class="btn ghost file">Ajouter mes fichiers audio (titres complets)
+          <input type="file" id="files" accept="audio/*" multiple hidden>
+        </label>
+      </div>
+    </details>
+  </section>
+
+  <!-- BLIND TEST -->
+  <section class="view" id="view-blind" aria-label="Blind test">
+    <div id="btSetup">
+      <p class="eyebrow">Mode animateur · gratuit</p>
+      <h1>Blind test</h1>
+      <p class="muted">Un seul téléphone, une seule personne aux commandes : tu lances l’extrait, la salle crie la réponse, tu révèles.</p>
+      <div class="panel open stack">
+        <label class="lbl" for="btSource">Musiques</label>
+        <select id="btSource"></select>
+        <label class="lbl">Le son passe…</label>
+        <div class="seg" id="btWhere"><button data-v="here" class="on">Sur ce téléphone</button><button data-v="ext">Sur une autre enceinte</button></div>
+        <p class="muted small" id="btWhereHint">Extraits de 30 s joués par Popmix.</p>
+        <label class="lbl">À deviner</label>
+        <div class="seg" id="btMode">
+          <button data-v="titre" class="on">Le titre</button><button data-v="artiste">L'artiste</button><button data-v="mixte">Les deux</button>
+        </div>
+        <div id="btDurWrap"><label class="lbl">Durée de l’extrait</label>
+        <div class="seg" id="btDur"><button data-v="8">8 s</button><button data-v="15" class="on">15 s</button><button data-v="25">25 s</button></div></div>
+        <label class="lbl">Manches</label>
+        <div class="seg" id="btRounds"><button data-v="5">5</button><button data-v="10" class="on">10</button><button data-v="20">20</button></div>
+        <button class="btn big" id="btStart">C'est parti</button>
+        <button class="btn ghost" id="btListOnly">Juste une liste d’idées</button>
+      </div>
+    </div>
+    <div id="btGame" hidden></div>
+  </section>
+
+  <!-- KARAOKE -->
+  <section class="view" id="view-karaoke" aria-label="Karaoké">
+    <div id="kkPick">
+      <p class="eyebrow">Mode animateur · gratuit</p>
+      <h1>Karaoké</h1>
+      <p class="muted">Prépare la file des chansons, puis lance-les une par une.</p>
+      <label class="lbl">Le son passe…</label>
+      <div class="seg" id="kkWhere"><button data-v="here">Sur ce téléphone</button><button data-v="ext">Sur une autre enceinte</button></div>
+      <p class="muted small" id="kkWhereHint"></p>
+      <div class="row"><input id="kkQuery" placeholder="Un titre, un artiste…" enterkeyhint="search"></div>
+      <div class="results" id="kkResults"></div>
+      <div id="kkSuggest"></div>
+      <label class="btn ghost file">Chanter sur un de mes fichiers (titre complet)
+        <input type="file" id="kkFile" accept="audio/*" hidden>
+      </label>
+      <div class="kk-queue" id="kkQueue"></div>
+    </div>
+    <div id="kkStage" hidden>
+      <div class="kk-head">
+        <button class="link" id="kkBack">← File et recherche</button>
+        <div class="kk-track"><img id="kkCover" alt=""><div><strong id="kkTitle"></strong><span class="muted" id="kkArtist"></span></div></div>
+      </div>
+      <div class="lyrics" id="kkLyrics"></div>
+      <p class="kk-hint" id="kkHint"></p>
+      <div class="controls">
+        <button class="round" id="kkPlay" aria-label="Lecture"></button>
+        <button class="chip-btn" id="kkVocal" aria-pressed="false">Voix réduites</button>
+        <button class="chip-btn" id="kkMinus">−0,5 s</button>
+        <button class="chip-btn" id="kkPlus">+0,5 s</button>
+        <button class="chip-btn" id="kkRecal">Recaler</button>
+      </div>
+      <div class="kk-next"><span class="muted small" id="kkNextInfo"></span><button class="btn" id="kkNext">Suivant</button></div>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section class="view" id="view-settings" aria-label="Réglages">
+    <h1>Réglages</h1>
+
+    <h2>Spotify</h2>
+    <div class="panel open stack" id="spPanel">
+      <p id="spStatus" class="small"></p>
+      <div id="spSetup" class="stack">
+        <ol class="steps small">
+          <li>Va sur <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> et connecte-toi avec ton compte Spotify Premium.</li>
+          <li>« Create app » : nom <strong>Popmix</strong>, une description au choix.</li>
+          <li>Dans « Redirect URIs », colle exactement : <code id="spRedirect"></code> <button class="link" id="spCopy">copier</button></li>
+          <li>Coche « Web API » et « Web Playback SDK », accepte les conditions, enregistre.</li>
+          <li>Copie le « Client ID » de l’appli et colle-le ici :</li>
+        </ol>
+        <input id="spCid" placeholder="Client ID Spotify (32 caractères)" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="muted small">Déjà connectée avant ? Déconnecte puis reconnecte Spotify une fois : Popmix demande maintenant le droit de créer des playlists et d’ajouter tes « J’aime » à tes titres likés.</p>
+      <div class="row"><button class="btn grow" id="spLoginBtn">Connecter Spotify</button><button class="btn ghost" id="spLogoutBtn" hidden>Déconnecter</button></div>
+    </div>
+
+    <h2>Mix DJ (extraits)</h2>
+    <p class="muted small">Ces réglages servent au mode « Mix DJ », où Popmix cale lui-même le tempo. En mode Spotify, les enchaînements sont faits par l’appli Spotify : règle « Fondu enchaîné » dans Spotify › Réglages › Lecture.</p>
+    <div class="panel open stack">
+      <label class="lbl" for="sDur">Durée des transitions <output id="sDurOut"></output></label>
+      <input type="range" id="sDur" min="2" max="16" step="1">
+      <label class="lbl" for="sStyle">Style de mixage</label>
+      <select id="sStyle"></select>
+      <label class="switch"><input type="checkbox" id="sSync"><span>Caler le tempo du morceau suivant</span></label>
+      <label class="lbl" for="sShift">Écart de tempo accepté <output id="sShiftOut"></output></label>
+      <input type="range" id="sShift" min="2" max="12" step="1">
+      <label class="switch"><input type="checkbox" id="sBeat"><span>Lancer les transitions sur le temps fort</span></label>
+      <label class="lbl" for="sVol">Volume <output id="sVolOut"></output></label>
+      <input type="range" id="sVol" min="0" max="100" step="1">
+    </div>
+
+    <h2>Tes retours sur les transitions</h2>
+    <p class="muted small">Chaque note apprend au DJ quel style tu préfères selon les genres qui s'enchaînent.</p>
+    <div class="panel open" id="fbStats"></div>
+    <div class="panel open stack">
+      <label class="lbl" for="fbIdea">Suggérer une amélioration</label>
+      <textarea id="fbIdea" rows="3" placeholder="Ex. : des transitions plus longues sur l'électro, un effet scratch…"></textarea>
+      <button class="btn ghost" id="fbIdeaSend">Envoyer</button>
+      <div class="row"><button class="btn ghost" id="fbExport">Exporter mes retours</button><button class="btn ghost danger" id="fbReset">Remettre à zéro</button></div>
+    </div>
+    <ul class="fb-list" id="fbList"></ul>
+    <button class="link" id="aboutBtn">Droits et sources</button>
+  </section>
+</main>
+
+<div class="mini" id="mini" hidden>
+  <img id="miniCover" alt="">
+  <div class="mini-t"><strong id="miniTitle"></strong><span id="miniArtist"></span></div>
+  <button class="mini-btn" id="miniPlay" aria-label="Lecture"></button>
+  <div class="mini-bar"><div id="miniBar"></div></div>
+</div>
+
+<nav class="tabs" aria-label="Navigation">
+  <button data-view="home" class="on"><span class="ti ti-home"></span>Accueil</button>
+  <button data-view="search"><span class="ti ti-search"></span>Rechercher</button>
+  <button data-view="now"><span class="ti ti-mix"></span>En cours</button>
+  <button data-view="blind"><span class="ti ti-blind"></span>Blind test</button>
+  <button data-view="karaoke"><span class="ti ti-kk"></span>Karaoké</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Pop up un son">
+    <div class="sheet-head"><h3>Pop up un son</h3><button class="link" id="sheetClose">Fermer</button></div>
+    <input id="popQuery" placeholder="Un titre, un artiste…" enterkeyhint="search" autocomplete="off">
+    <div class="results" id="popResults"><p class="muted small">« Maintenant » le lance tout de suite. « Ensuite » le place juste après. Dans les deux cas, la suite se réorganise autour de ce son et de tes goûts.</p></div>
+  </div>
+</div>
+
+<dialog id="about">
+  <h3>Droits et sources</h3>
+  <p><strong>Spotify.</strong> En mode Spotify, les titres sont joués en entier par ton compte Premium, via ton appli Spotify ou ce navigateur. Popmix choisit l’ordre ; les enchaînements sont ceux de Spotify, car ses règles interdisent à une autre appli de mixer, de superposer ou d’en faire un jeu.</p>
+  <p><strong>Mix DJ, blind test et karaoké.</strong> Sur ce téléphone, ils utilisent les extraits de 30 secondes de l’API publique Deezer, ou tes propres fichiers (lus en entier, sur ton appareil uniquement). En mode « autre enceinte », Popmix ne joue aucun son : il prépare la liste, affiche les réponses ou les paroles, et la musique passe en entier sur ton enceinte.</p>
+  <p><strong>Enchaînements.</strong> Popmix relie les morceaux grâce aux données ouvertes de ListenBrainz (ce que les auditeurs écoutent à la suite, tags d’ambiance) et de MusicBrainz, puis écoute chaque extrait pour mesurer tempo, tonalité et ambiance.</p>
+  <p><strong>Paroles.</strong> Les paroles synchronisées viennent de LRCLIB, une base ouverte et communautaire.</p>
+  <p><strong>Version publique.</strong> Une diffusion à grande échelle demandera des licences : SACEM/SDRM pour les œuvres, labels pour les enregistrements, un fournisseur de paroles sous licence.</p>
+  <p class="muted small">Prototype personnel, sans publicité. Ta connexion Spotify, tes réglages et tes retours restent sur ton téléphone.</p>
+  <form method="dialog"><button class="btn">Compris</button></form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>
