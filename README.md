@@ -2,6 +2,8 @@
 
 Un DJ de poche : il prépare une soirée, enchaîne les morceaux en accordant tempo et tonalité, et anime un blind test ou un karaoké.
 
+<p><img src="docs/captures/popmix-desk-fr.jpg" width="62%" alt="Capture ordinateur"> <img src="docs/captures/popmix-m2-fr.jpg" width="20%" alt="Capture téléphone"></p>
+
 **Démo :** https://popmix.vercel.app
 
 ## Ce que fait l'appli
