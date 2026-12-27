@@ -193,6 +193,11 @@ const feat = store.get('feat2', {});
 let featSave = 0;
 const featCtx = () => (window._fctx ||= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100));
 function applyFeat(t, f) { if (f && !f.miss) Object.assign(t, { bpm: f.bpm, camelot: f.camelot, keyName: f.keyName, keyConf: f.keyConf, bpmConf: f.bpmConf, bright: f.bright, dens: f.dens, energy: t.energy ?? f.energy, analyzed: t.analyzed || false, featDone: true }); return t; }
+// L'extrait vient directement de Deezer (plus rapide) ; le relais de l'appli prend la suite si ce chemin est fermé.
+async function getClip(url) {
+  try { const r = await fetch(url, { referrerPolicy: 'no-referrer' }); if (r.ok || r.status === 403) return r; } catch {} // 403 : lien expiré, l'appelant en redemande un
+  return fetch('/api/audio?url=' + encodeURIComponent(url));
+}
 async function analyzeTrack(t) {
   if (t.buffer) return t;
   const k = tkey(t);
@@ -202,8 +207,8 @@ async function analyzeTrack(t) {
     let ab;
     if (t.file) ab = await t.file.arrayBuffer();
     else {
-      let r = await fetch('/api/audio?url=' + encodeURIComponent(t.preview));
-      if (!r.ok && t.dzId) { const fresh = await api('/api/track?id=' + t.dzId); t.preview = fresh.preview; r = await fetch('/api/audio?url=' + encodeURIComponent(t.preview)); }
+      let r = await getClip(t.preview);
+      if (!r.ok && t.dzId) { const fresh = await api('/api/track?id=' + t.dzId); t.preview = fresh.preview; r = await getClip(t.preview); }
       if (!r.ok) throw new Error('extrait');
       ab = await r.arrayBuffer();
     }
@@ -333,6 +338,26 @@ async function analyzeAll(list, onStep) {
   let done = 0;
   await mapLimit(list, 4, async (t) => { await analyzeTrack(t); onStep?.(++done, list.length); });
   return list;
+}
+// Même travail, mais en temps limité : d'abord les titres choisis (must), puis les titres de rechange (extra).
+// On rend la main quand les titres choisis et « wait » (les ambiances) sont prêts et que « soft » ms sont passées,
+// au plus tard à « late » ms si les titres choisis sont prêts, et à « hard » ms dans tous les cas.
+// Les titres de rechange restants finissent en arrière-plan : ils servent à remplacer un son.
+function analyzeSoon(must, extra, { wait, soft = 7000, late = 11000, hard = 18000, onStep } = {}) {
+  return new Promise((resolve) => {
+    const t0 = Date.now(), rest = [...extra];
+    let ready = 0, waited = !wait, over = false;
+    const check = () => {
+      const dt = Date.now() - t0;
+      if (over || !(dt >= hard || (ready >= must.length && (dt >= late || (waited && (dt >= soft || !rest.length)))))) return;
+      over = true; clearInterval(iv); resolve();
+      setTimeout(() => mapLimit(rest.splice(0), 2, analyzeTrack).catch(() => {}), 1500);
+    };
+    const iv = setInterval(check, 200);
+    wait?.then(() => { waited = true; });
+    mapLimit(must, 6, async (t) => { await analyzeTrack(t); ready++; if (!over) onStep?.(ready, must.length); })
+      .then(() => mapLimit(Array(6).fill(0), 6, async () => { while (!over && rest.length) await analyzeTrack(rest.shift()); }));
+  });
 }
 // Ordre harmonique : le tempo avance par petits pas (dans le sens voulu) et chaque titre est dans une tonalité compatible avec le précédent.
 function harmonicOrder(list, { start = null, dir = 1, strict = false } = {}) {
@@ -1936,7 +1961,7 @@ async function buildParty() {
       await harmonizeParty(phases, say);
     } else {
       say('Je cherche les sons…');
-      const j = await api(`/api/party?type=${pForm.type}&style=${pForm.style}&minutes=${pForm.minutes}&r=${Date.now()}`);
+      const j = await api(`/api/party?type=${pForm.type}&style=${pForm.style}&minutes=${pForm.minutes}&fast=1&r=${Date.now()}`);
       j.phases.forEach((ph) => { ph.spare = (ph.spare || []).filter(allowed); ph.tracks = ph.tracks.map((t) => (allowed(t) ? t : ph.spare.shift())).filter(Boolean); });
       phases = j.phases;
       await harmonizeParty(phases, say);
@@ -1950,9 +1975,16 @@ async function buildParty() {
 // Mesure le vrai tempo et la tonalité de chaque titre, puis : un titre hors tempo est remplacé par un titre de rechange
 // plus proche, et chaque phase est ordonnée pour que le tempo avance par petits pas entre tonalités compatibles.
 async function harmonizeParty(phases, say) {
-  const all = phases.flatMap((p) => [...p.tracks, ...(p.spare || [])]);
-  await analyzeAll(all, (d, n) => say(`J’accorde les tempos et les tonalités… ${d}/${n}`));
-  await vibeAll(all);
+  const must = phases.flatMap((p) => p.tracks);
+  // Les titres de rechange, un par phase à tour de rôle, pour que chaque phase ait du choix
+  const extra = [];
+  for (let i = 0; i < 25; i++) phases.forEach((p) => p.spare?.[i] && extra.push(p.spare[i]));
+  // Le son (tempo, tonalité) et l'ambiance (tags) sont cherchés en même temps, avec une durée maximale
+  const half = Math.ceil(must.length / 2);
+  const vibes = Promise.all([vibeAll(must.slice(0, half)), vibeAll(must.slice(half))]).catch(() => {});
+  Promise.all([0, 40, 80].map((k) => vibeAll(extra.slice(k, k + 40)))).catch(() => {});
+  await analyzeSoon(must, extra, { wait: vibes, onStep: (d, n) => say(d < n ? `J’accorde les titres… ${Math.round((d / n) * 100)} %` : 'Je règle les enchaînements…') });
+  [...must, ...extra].forEach(applyVibe); // ce qui est déjà arrivé
   const count = new Map();
   phases.forEach((p) => p.tracks.forEach((t) => count.set(artistOf(t), (count.get(artistOf(t)) || 0) + 1)));
   const taken = new Set(phases.flatMap((p) => p.tracks.map(tkey)));
@@ -1962,7 +1994,7 @@ async function harmonizeParty(phases, say) {
     const orig = new Set(ph.tracks.map(tkey));
     ph.tracks.forEach((t) => { count.set(artistOf(t), count.get(artistOf(t)) - 1); taken.delete(tkey(t)); });
     const seen = new Set();
-    const cands = [...ph.tracks, ...(ph.spare || [])].filter((t) => t.bpm && !taken.has(tkey(t)) && !seen.has(tkey(t)) && seen.add(tkey(t)));
+    const cands = [...ph.tracks, ...(ph.spare || [])].filter((t) => t.bpm && (t.featDone || t.analyzed) && !taken.has(tkey(t)) && !seen.has(tkey(t)) && seen.add(tkey(t))); // titres vraiment mesurés
     if (cands.length < 3) { ph.tracks = harmonicOrder(ph.tracks, { dir }); ph.tracks.forEach((t) => { taken.add(tkey(t)); count.set(artistOf(t), (count.get(artistOf(t)) || 0) + 1); }); prevEnd = ph.tracks.at(-1); continue; }
     // Tempo de départ et d'arrivée de la phase (d'après les titres choisis), et pas idéal entre deux titres
     const ob = ph.tracks.map((t) => t.bpm).filter(Boolean).sort((a, b) => a - b);

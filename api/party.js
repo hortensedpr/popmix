@@ -25,10 +25,10 @@ const STYLES = {
   fr: { 1: ['chanson française douce', 'nouvelle scène française'], 2: ['variété française', 'pop française'], 3: ['tubes français', 'hits français'], 4: ['soirée française', 'tubes dansants français'], 5: ['chanson française romantique', 'chanson française douce'] },
 };
 
-const cache = new Map(); // gardé tant que l'instance tourne
+const cache = new Map(); // 5 min au plus : les liens d'extraits Deezer expirent vite
 async function themed(q) {
   const hit = cache.get(q);
-  if (hit && Date.now() - hit.at < 3600e3) return hit.tracks;
+  if (hit && Date.now() - hit.at < 300e3) return hit.tracks;
   const s = await dz('/search/playlist?limit=30&q=' + encodeURIComponent(q));
   const list = (s.data || []).filter((p) => (p.nb_tracks || 0) >= 20);
   const editorial = list.filter((p) => /deezer/i.test(p.user?.name || ''));
@@ -85,7 +85,8 @@ export default async function handler(req, res) {
     phases.forEach((p) => { p.spare = pools[p.level].filter((t) => !seen.has(keyOf(t)) && !perArtist.has(t.artist.toLowerCase())).sort((a, b) => b.rank - a.rank).slice(0, 25); });
 
     // 3) Tempo et ISRC depuis la fiche Deezer de chaque titre (quota Deezer : on y va par petits paquets)
-    const all = phases.flatMap((p) => p.tracks);
+    // fast=1 : l'appli mesure elle-même le tempo sur l'extrait, inutile d'attendre ici
+    const all = req.query.fast ? [] : phases.flatMap((p) => p.tracks);
     for (let i = 0; i < all.length; i += 8) {
       await Promise.all(all.slice(i, i + 8).map(async (t) => {
         const d = await dz('/track/' + t.dzId).catch(() => null);
