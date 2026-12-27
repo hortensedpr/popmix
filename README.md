@@ -13,6 +13,7 @@ Un DJ de poche : il prépare une soirée, enchaîne les morceaux en accordant te
 - **Cohérence musicale :** tags et morceaux « écoutés ensemble » issus de MusicBrainz et ListenBrainz.
 - **Blind test et karaoké** en mode animateur : une seule personne pilote, et le son peut passer sur une autre enceinte. Les paroles viennent de LRCLIB.
 - **Mode Spotify :** connexion OAuth PKCE (ton propre Client ID), titres joués en entier dans l'appli Spotify.
+- **Guide intégré :** à quoi sert l'appli, comment elle marche et comment l'installer sur l'écran d'accueil.
 
 ## Technique
 JavaScript sans framework côté client (`app.js`, analyse audio Web Audio API) et des fonctions serveur Node sur Vercel (`api/`) qui servent de relais vers Deezer, LRCLIB, MusicBrainz et ListenBrainz.

@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Popmix · ton DJ de poche</title>
-<meta name="description" content="Ton DJ de poche : ta musique Spotify, des enchaînements, des pop-up de sons, un blind test et un karaoké.">
-<meta name="theme-color" content="#121212">
+<meta name="description" content="Ton DJ de poche : des mix qui s’enchaînent tout seuls, un blind test et un karaoké. Sans compte.">
+<meta name="theme-color" content="#15110F">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Popmix">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/bigshoulders.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/fix.css">
 <link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/guide.css">
+<script src="/guide.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -28,14 +29,23 @@
 <main>
   <!-- ACCUEIL -->
   <section class="view active" id="view-home" aria-label="Accueil">
+    <div class="platine" aria-hidden="true">
+      <div class="platine-word"><span>Pop</span><span>mix</span></div>
+      <div class="vinyl" id="vinyl"><div class="vinyl-label"><b>POPMIX</b><i>face A · 33 tours</i></div></div>
+      <div class="platine-arm"></div>
+      <p class="platine-hint">Scratche le disque</p>
+    </div>
     <h1 id="hello">Bonsoir</h1>
+    <p class="lead">Touche une ambiance, la musique part. Sans compte, en extraits de 30 secondes mixés par Popmix.</p>
+    <div class="vibes" id="homeVibes"></div>
+    <div class="home-games"><button data-goview="blind">Lancer un blind test</button><button data-goview="karaoke">Lancer un karaoké</button></div>
     <div id="spConnectCard" class="connect-card" hidden>
       <div><strong>Branche ton Spotify</strong><p class="muted small">Tes playlists, tes titres likés et tes artistes du moment, joués en entier.</p></div>
       <button class="btn" id="spConnectGo">Connecter</button>
     </div>
     <div class="party-card">
       <p class="eyebrow">Préparer une soirée</p>
-      <h2>Ta soirée, construite pour monter puis redescendre</h2>
+      <h2>Une soirée entière, qui monte puis redescend</h2>
       <label class="lbl">Le type de soirée</label>
       <div class="picks" id="pType">
         <button data-v="apero">Apéro</button><button data-v="diner">Dîner</button><button data-v="dansante" class="on">Soirée dansante</button>
@@ -236,25 +246,8 @@
   <section class="view" id="view-settings" aria-label="Réglages">
     <h1>Réglages</h1>
 
-    <h2>Spotify</h2>
-    <div class="panel open stack" id="spPanel">
-      <p id="spStatus" class="small"></p>
-      <div id="spSetup" class="stack">
-        <ol class="steps small">
-          <li>Va sur <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> et connecte-toi avec ton compte Spotify Premium.</li>
-          <li>« Create app » : nom <strong>Popmix</strong>, une description au choix.</li>
-          <li>Dans « Redirect URIs », colle exactement : <code id="spRedirect"></code> <button class="link" id="spCopy">copier</button></li>
-          <li>Coche « Web API » et « Web Playback SDK », accepte les conditions, enregistre.</li>
-          <li>Copie le « Client ID » de l’appli et colle-le ici :</li>
-        </ol>
-        <input id="spCid" placeholder="Client ID Spotify (32 caractères)" autocomplete="off" spellcheck="false">
-      </div>
-      <p class="muted small">Déjà connectée avant ? Déconnecte puis reconnecte Spotify une fois : Popmix demande maintenant le droit de créer des playlists et d’ajouter tes « J’aime » à tes titres likés.</p>
-      <div class="row"><button class="btn grow" id="spLoginBtn">Connecter Spotify</button><button class="btn ghost" id="spLogoutBtn" hidden>Déconnecter</button></div>
-    </div>
-
     <h2>Mix DJ (extraits)</h2>
-    <p class="muted small">Ces réglages servent au mode « Mix DJ », où Popmix cale lui-même le tempo. En mode Spotify, les enchaînements sont faits par l’appli Spotify : règle « Fondu enchaîné » dans Spotify › Réglages › Lecture.</p>
+    <p class="muted small">Ces réglages servent au mode « Mix DJ », où Popmix cale lui-même le tempo.<span class="sp-only"> En mode Spotify, les enchaînements sont faits par l’appli Spotify : règle « Fondu enchaîné » dans Spotify › Réglages › Lecture.</span></p>
     <div class="panel open stack">
       <label class="lbl" for="sDur">Durée des transitions <output id="sDurOut"></output></label>
       <input type="range" id="sDur" min="2" max="16" step="1">
@@ -267,6 +260,27 @@
       <label class="lbl" for="sVol">Volume <output id="sVolOut"></output></label>
       <input type="range" id="sVol" min="0" max="100" step="1">
     </div>
+
+    <details class="panel" id="spBox">
+      <summary>Relier Spotify (avancé, facultatif)</summary>
+      <p class="muted small">Popmix marche très bien sans. Spotify réserve cette liaison aux personnes qui créent leur propre accès développeur : il faut un compte Premium et cinq minutes.</p>
+    <div class="panel open stack" id="spPanel">
+      <p id="spStatus" class="small"></p>
+      <div id="spSetup" class="stack">
+        <ol class="steps small">
+          <li>Va sur <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> et connecte-toi avec ton compte Spotify Premium.</li>
+          <li>« Create app » : nom <strong>Popmix</strong>, une description au choix.</li>
+          <li>Dans « Redirect URIs », colle exactement : <code id="spRedirect"></code> <button class="link" id="spCopy">copier</button></li>
+          <li>Coche « Web API » et « Web Playback SDK », accepte les conditions, enregistre.</li>
+          <li>Copie le « Client ID » de l’appli et colle-le ici :</li>
+        </ol>
+        <input id="spCid" placeholder="Client ID Spotify (32 caractères)" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="muted small">Tu avais déjà relié Spotify ? Déconnecte puis reconnecte Spotify une fois : Popmix demande maintenant le droit de créer des playlists et d’ajouter tes « J’aime » à tes titres likés.</p>
+      <div class="row"><button class="btn grow" id="spLoginBtn">Connecter Spotify</button><button class="btn ghost" id="spLogoutBtn" hidden>Déconnecter</button></div>
+    </div>
+
+    </details>
 
     <h2>Tes retours sur les transitions</h2>
     <p class="muted small">Chaque note apprend au DJ quel style tu préfères selon les genres qui s'enchaînent.</p>
@@ -318,5 +332,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>
+<script src="/motion.js"></script>
+<script src="/platine.js"></script>
+<script src="/fx-kit.js" data-root="main" data-split="#hello, .party-card h2, .row-h h2, .view > h1" data-reveal=".party-card, .connect-card, .row-h, .sc, .deck, .panel, .choice" data-tilt=".tile, .vibe, .party-card" data-cursor=".tile, .vibe" data-cursor-label="Jouer" data-accent="#FF6B1A"></script>
 </body>
 </html>

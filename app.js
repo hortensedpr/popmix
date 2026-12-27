@@ -1225,7 +1225,7 @@ function renderEngine() {
   document.querySelectorAll('#engineSeg button').forEach((b) => { b.classList.toggle('on', b.dataset.v === engine()); if (b.dataset.v === 'sp') b.disabled = !ok; });
   $('#engineNote').textContent = engine() === 'sp'
     ? 'Titres entiers joués par Spotify' + (spx.devName ? ` (sur « ${spx.devName} »)` : '') + '. Popmix choisit l’ordre ; le fondu entre deux titres se règle dans Spotify › Réglages › Lecture.'
-    : ok ? 'Popmix mixe lui-même des extraits de 30 s : tempo calé, transitions au choix.' : 'Extraits de 30 s mixés par Popmix. Connecte Spotify (Réglages) pour les titres entiers.';
+    : ok ? 'Popmix mixe lui-même des extraits de 30 s : tempo calé, transitions au choix.' : 'Des extraits de 30 s, mixés par Popmix : tempo calé, transitions au choix.';
 }
 function renderQueue() {
   const q = mix.queue, ol = $('#queue');
@@ -1727,10 +1727,15 @@ function renderHome() {
   const name = (SP.me?.display_name || '').split(' ')[0];
   $('#hello').textContent = (h < 5 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir') + (name ? ' ' + name : '');
   const ok = spOK();
-  $('#spConnectCard').hidden = ok;
+  // Sans accès développeur Spotify, rien n'y renvoie : la liaison reste rangée dans Réglages.
+  const cid = !!store.get('spCid', '');
+  document.body.classList.toggle('no-sp', !ok);
+  $('#spConnectCard').hidden = ok || !cid;
+  $('#homeVibes').innerHTML = VIBES.slice(0, 6).map((v, i) => `<button class="vibe" data-vibe="${i}" style="--c1:${v.c[0]};--c2:${v.c[1]}">${esc(v.label)}</button>`).join('');
+  $('label[for=plUrl]').textContent = ok ? 'Lien de playlist Deezer ou Spotify' : 'Lien de playlist Deezer';
   $('#pMineWrap').hidden = !ok;
   const arts = SP.topArtists.slice(0, 4).map((a) => a.name);
-  $('#pTaste').textContent = ok && arts.length ? `Tes goûts du moment : ${arts.join(', ')}${likes.length ? ` · ${likes.length} coup(s) de cœur Popmix` : ''}${bans.size ? ` · ${bans.size} son(s) écarté(s)` : ''}` : (ok ? '' : 'Connecte Spotify (Réglages) pour une soirée faite de tes titres et de tes artistes. Sans Spotify, Popmix prend des tubes connus.');
+  $('#pTaste').textContent = ok && arts.length ? `Tes goûts du moment : ${arts.join(', ')}${likes.length ? ` · ${likes.length} coup(s) de cœur Popmix` : ''}${bans.size ? ` · ${bans.size} son(s) écarté(s)` : ''}` : (ok ? '' : 'Popmix choisit des tubes connus dans le style demandé.');
   const saved = store.get('parties', []);
   $('#homeRows').innerHTML = saved.length ? '<div class="row-h"><h2>Tes soirées préparées</h2></div><div class="saved-parties">' + saved.map((x, i) =>
     `<button class="sp-item" data-party="${i}"><span class="phasebar mini">${x.phases.map((ph) => `<i class="lv${ph.level}" style="flex:${ph.share}"></i>`).join('')}</span><strong>${esc(PARTY_TYPES[x.type])} · ${esc(PARTY_STYLES[x.style])}</strong><span class="muted small">${x.minutes / 60} h · ${x.phases.reduce((n, ph) => n + ph.tracks.length, 0)} titres · préparée le ${new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span></button>`).join('') + '</div>' : '';
@@ -2010,7 +2015,7 @@ function renderParty() {
       <button class="btn ghost" id="partyCopy">Copier ou partager la liste</button>
       <button class="btn ghost" id="partyRedo">Refaire une proposition</button>
     </div>
-    <p class="muted small">Pour la jouer en titres entiers sur une autre enceinte : crée la playlist Spotify et lance-la sans lecture aléatoire. ↻ remplace un son, ✕ l’enlève.</p>`;
+    <p class="muted small">${spOK() ? 'Pour la jouer en titres entiers sur une autre enceinte : crée la playlist Spotify et lance-la sans lecture aléatoire. ' : ''}↻ remplace un son, ✕ l’enlève.</p>`;
   party.phases.forEach((ph, pi) => {
     html += `<div class="ph-h"><i class="dot lv${ph.level}"></i><strong>${esc(ph.label)}</strong><span class="muted small">dès ${fmtTime(clock)} · ${ph.tracks.length} titres</span></div>`;
     html += ph.tracks.map((t, ti) => {
@@ -2119,7 +2124,7 @@ function renderSpPanel() {
   $('#spCid').value = store.get('spCid', '');
   $('#spSetup').hidden = ok;
   $('#spLoginBtn').hidden = ok; $('#spLogoutBtn').hidden = !ok;
-  $('#spStatus').textContent = ok ? `Connectée${SP.me?.display_name ? ' en tant que ' + SP.me.display_name : ''}${SP.me?.product && SP.me.product !== 'premium' ? ' — attention : compte non Premium, la lecture ne marchera pas' : ''}.` : 'Pas encore connectée. Cinq minutes, une seule fois :';
+  $('#spStatus').textContent = ok ? `Spotify relié${SP.me?.display_name ? ' en tant que ' + SP.me.display_name : ''}${SP.me?.product && SP.me.product !== 'premium' ? ' — attention : compte non Premium, la lecture ne marchera pas' : ''}.` : 'Cinq minutes, une seule fois :';
 }
 
 /* ---------------- Interface ---------------- */
@@ -2130,6 +2135,17 @@ function bind() {
   $('#mini').addEventListener('click', (e) => { if (e.target.closest('#miniPlay')) return togglePause(); showView('now'); });
   // Accueil, recherche, listes
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-it]'); if (b) openList(items[+b.dataset.it]); });
+  // Accueil : une ambiance = la musique part tout de suite
+  $('#homeVibes').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-vibe]'); if (!b || b.disabled) return;
+    ensureCtx();   // pendant le geste : sinon l'iPhone bloque le son
+    const v = VIBES[+b.dataset.vibe], all = document.querySelectorAll('#homeVibes .vibe');
+    all.forEach((x) => (x.disabled = true)); b.classList.add('loading'); b.textContent = 'Ça arrive…';
+    try { const { tracks } = await fetchSource(v); await playList(tracks, v.label, { shuffle: true }); showView('now'); }
+    catch { toast('La musique n’a pas pu se charger. Réessaie dans un instant.'); }
+    finally { renderHome(); }
+  });
+  document.querySelectorAll('[data-goview]').forEach((b) => (b.onclick = () => showView(b.dataset.goview)));
   // Préparer une soirée
   const pick = (id, key, conv = (v) => v) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pForm[key] = conv(b.dataset.v); syncPartyForm(); });
   pick('#pType', 'type'); pick('#pStyle', 'style'); pick('#pDur', 'minutes', Number);

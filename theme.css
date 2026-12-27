@@ -1,0 +1,174 @@
+/* Popmix · monde « pochettes de disques » : aplats francs comme des pochettes de maxis, vinyles qui tournent,
+   grosse typo d'affiche de soirée (Big Shoulders Display) et Inter pour lire. Fini les dégradés néon façon Spotify. */
+@font-face{font-family:"Big Shoulders";src:url(/fonts/bigshoulders.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#15110F;--bg2:#1F1A17;--card:#231D19;--line:#3A312B;--ink:#F6F1EA;--mute:#B7ABA0;
+  --tang:#FF6B1A;--lime:#D4F53C;--lilac:#BFA8FF;--sky:#7CC8FF;--rose:#FF8FB1;--black:#0E0B0A;
+  --acc:var(--tang);--acc2:var(--lilac);--ok:var(--lime);--warn:#FFC23D;
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.2,1.35,.4,1);
+  --display:"Big Shoulders",Impact,sans-serif;
+}
+html,body{background:var(--bg);font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{background:var(--bg)!important}
+::selection{background:var(--lime);color:var(--black)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:6px}
+h1,h2,h3,.podium{font-family:var(--display)!important;font-weight:800;letter-spacing:.005em;line-height:.95;text-transform:uppercase}
+h1{font-size:46px!important}h2{font-size:28px}h3{font-size:22px}
+.row-h h2{font:800 26px/1 var(--display)!important;letter-spacing:.01em}
+.eyebrow{display:inline-block;font-size:13px!important;font-weight:700;color:var(--black)!important;background:var(--lime);padding:3px 9px;border-radius:999px;transform:rotate(-3deg);margin:0 0 10px!important}
+.muted{color:var(--mute)}
+
+/* barre du haut : le logo est un disque */
+.top{background:var(--bg)!important;border-bottom:1px solid var(--line)}
+.brand{font:800 28px/1 var(--display)!important;text-transform:uppercase;letter-spacing:.01em}
+.logo{width:30px!important;height:30px!important;box-shadow:none!important;background:repeating-radial-gradient(circle,#2a2320 0 1.5px,#0e0b0a 1.5px 3px)!important;animation:spin 6s linear infinite}
+.logo:after{inset:10px!important;background:var(--tang)!important}
+.icon-btn{background:var(--bg2)!important;border:1px solid var(--line)}
+
+/* boutons : aplats, coins de pochette */
+.btn{border-radius:8px!important;background:var(--tang)!important;color:var(--black)!important;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 18px -12px rgba(255,107,26,.9)!important;font-weight:750;transition:transform .18s var(--ease),background-color .2s}
+.btn:hover{background:#FF7F38!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;border:0!important}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)!important}
+.btn.danger{color:var(--rose)!important}
+.btn.big{font:800 24px/1 var(--display)!important;text-transform:uppercase;letter-spacing:.02em;padding:18px!important}
+.chip-btn{border-radius:8px!important;background:var(--bg2)!important;border:1.5px solid var(--line)!important;font-weight:600}
+.chip-btn:hover{border-color:var(--ink)!important}
+.chip-btn[aria-pressed=true]{background:var(--lime)!important;border-color:var(--lime)!important;color:var(--black)!important}
+.round{border-radius:50%;background:var(--bg2)!important}
+.seg{background:var(--bg2)!important;border:1.5px solid var(--line)!important;border-radius:10px!important}
+.seg button{border-radius:7px!important}
+.seg button.on{background:var(--lime)!important;color:var(--black)!important}
+input,select,textarea{background:var(--bg2)!important;border:1.5px solid var(--line)!important;border-radius:8px!important;caret-color:var(--tang)}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--lime)!important}
+.search-input{background:var(--ink)!important;color:var(--black)!important;border-color:var(--ink)!important;font-weight:650}
+
+/* la pochette « préparer une soirée » : aplat orange, vinyle qui dépasse */
+.party-card{position:relative;overflow:hidden;background:var(--tang)!important;color:var(--black);border-radius:6px!important;padding:22px 18px 18px!important}
+.party-card::after{content:"";position:absolute;right:-70px;top:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,var(--lime) 0 22px,var(--black) 23px 25px,transparent 26px),repeating-radial-gradient(circle,#1c1715 0 2px,#0e0b0a 2px 4px);animation:spin 9s linear infinite;pointer-events:none}
+.party-card > *{position:relative;z-index:1}
+.party-card h2{font-size:38px!important;max-width:13ch;color:var(--black)}
+.party-card .eyebrow{background:var(--black);color:var(--lime)!important}
+.party-card .lbl,.party-card .muted,.party-card .check{color:rgba(14,11,10,.75)!important;font-weight:650}
+.picks button{border-radius:8px!important;background:rgba(14,11,10,.08)!important;color:var(--black)!important;box-shadow:inset 0 0 0 1.5px rgba(14,11,10,.35);font-weight:600;transition:background-color .15s,transform .18s var(--ease)}
+.picks button:hover{box-shadow:inset 0 0 0 1.5px var(--black)}
+.picks button.on{background:var(--black)!important;color:var(--lime)!important;box-shadow:none}
+.party-card .seg{background:rgba(14,11,10,.08)!important;border-color:rgba(14,11,10,.35)!important}
+.party-card .seg button{color:var(--black)!important}
+.party-card .seg button.on{background:var(--black)!important;color:var(--lime)!important}
+.party-row input[type=time]{background:rgba(14,11,10,.08)!important;color:var(--black)!important;border:1.5px solid rgba(14,11,10,.35)!important}
+.party-card .btn.big{background:var(--black)!important;color:var(--lime)!important;box-shadow:none!important}
+.party-card .btn.big:hover{background:#2a221e!important}
+
+.connect-card{background:var(--lilac)!important;color:var(--black);border:0!important;border-radius:6px!important}
+.connect-card .muted{color:rgba(14,11,10,.7)!important}
+.connect-card .btn{background:var(--black)!important;color:var(--lilac)!important;box-shadow:none!important}
+
+/* carrousels : pochettes carrées */
+.sc{background:var(--bg2)!important;border-radius:4px!important}
+.tile img,.tile .gen,.list-head img,.reveal img{border-radius:3px!important;box-shadow:0 14px 24px -14px #000!important}
+.tile.round img{border-radius:50%!important}
+.tile .gen{background:var(--c1)!important;font:800 24px/.95 var(--display)!important;text-transform:uppercase;color:var(--black)}
+.tile{transition:transform .3s var(--ease)}
+.tile:hover{transform:translateY(-4px) rotate(-1deg)}
+.vibe{background:var(--c1)!important;color:var(--black);border:0!important;border-radius:4px!important;box-shadow:none!important;font:800 22px/1 var(--display);text-transform:uppercase}
+.play-big{background:var(--lime)!important;box-shadow:none!important}
+.play-big svg{fill:var(--black)!important}
+.tr.playing strong,.qi.user strong::after,em.mine{color:var(--tang)!important}
+
+/* platine : le titre en cours tourne sur un vinyle */
+.deck{background:var(--bg2)!important;border:1.5px solid var(--line)!important;border-radius:6px!important}
+#nowCover{border-radius:50%!important;border:10px solid var(--black);box-shadow:0 0 0 1px #3a312b,0 16px 30px -16px #000!important;animation:spin 7s linear infinite;animation-play-state:var(--play,running)}
+#nowBar,.mini-bar div{background:var(--tang)!important}
+.trans-live{background:var(--lilac)!important;color:var(--black)!important;animation:none!important;font-weight:650}
+.chip{border-radius:6px!important;background:var(--card)!important}
+.chip.acc{background:var(--tang)!important;color:var(--black)!important}
+.chip.vio{background:var(--lilac)!important;color:var(--black)!important}
+.feedback{background:var(--card)!important;border:1.5px solid var(--line)!important}
+.panel{background:var(--bg2)!important;border:1.5px solid var(--line)!important;border-radius:8px!important}
+.bpm-row div{background:var(--black)!important;border:1px solid var(--line)}
+.bpm-row b{font:800 34px/1 var(--display)!important}
+.phasebar{border-radius:4px!important}
+.lv1{background:var(--sky)!important}.lv2{background:var(--lilac)!important}.lv3{background:var(--lime)!important}.lv4{background:var(--tang)!important}.lv5{background:var(--rose)!important}
+
+/* blind test : un vrai vinyle avec son macaron */
+.disc{width:190px!important;height:190px!important;background:radial-gradient(circle,transparent 0 46px,#0e0b0a 47px 50px,transparent 51px),repeating-radial-gradient(circle,#211b18 0 2px,#0e0b0a 2px 4px)!important;box-shadow:0 22px 40px -18px #000!important}
+.disc:after{inset:56px!important;background:var(--tang)!important;color:var(--black);font:800 40px var(--display)!important}
+.timer{background:var(--bg2)!important;border-radius:2px!important}
+.timer div{background:var(--lime)!important}
+.choice{border-radius:8px!important;background:var(--bg2)!important;border:1.5px solid var(--line)!important;transition:border-color .15s,transform .18s var(--ease)}
+.choice:hover{border-color:var(--ink)!important}
+.choice.good{background:var(--lime)!important;color:var(--black)!important;border-color:var(--lime)!important}
+.choice.bad{background:var(--rose)!important;color:var(--black)!important;border-color:var(--rose)!important}
+.buzz{font:800 26px/1 var(--display)!important;text-transform:uppercase;color:var(--black)!important;border-radius:10px!important}
+.podium{font-size:40px!important}
+
+/* karaoké : paroles en lettres d'affiche */
+.ly{font:800 34px/1.05 var(--display)!important;text-transform:uppercase;color:#ffffff33!important}
+.ly.past{color:#ffffff55!important}
+.ly.on{background:linear-gradient(90deg,var(--lime) calc(var(--p,0)*100%),var(--ink) calc(var(--p,0)*100%))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.ly.plain{font:600 18px/1.4 Inter,sans-serif!important;text-transform:none;color:#ffffffb0!important}
+
+/* onglets et mini-lecteur */
+.tabs{background:var(--black)!important;border-top:1px solid var(--line)!important;padding-top:8px!important}
+.tabs button{color:var(--mute)!important;font-weight:600}
+.tabs button.on{color:var(--ink)!important}
+.ti{background:var(--mute)}
+.tabs button.on .ti{background:var(--lime)!important}
+.mini{background:var(--tang)!important;color:var(--black);border-radius:6px!important}
+.mini .mini-t span{color:rgba(14,11,10,.7)!important}
+.mini-btn svg{fill:var(--black)!important}
+.mini-bar{background:rgba(14,11,10,.25)!important}.mini-bar div{background:var(--black)!important}
+.toast{background:var(--lime)!important;color:var(--black)!important;border:0!important;font-weight:650;border-radius:8px!important}
+dialog{background:var(--bg2)!important;border:1.5px solid var(--line)!important;border-radius:10px!important}
+.sheet-card{background:var(--bg2)!important;border-radius:14px 14px 0 0!important}
+.spinner{border-top-color:var(--tang)!important}
+.skeleton{background:linear-gradient(90deg,#1f1a17,#2b2420,#1f1a17)!important;background-size:200% 100%!important;border-radius:3px!important}
+img[src=""],img:not([src]){content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='%23231D19'/%3E%3Ccircle cx='5' cy='5' r='3.6' fill='%230E0B0A'/%3E%3Ccircle cx='5' cy='5' r='1.3' fill='%23FF6B1A'/%3E%3C/svg%3E")!important}
+
+/* ordinateur */
+@media (min-width:1024px){
+  nav.tabs{background:var(--black)!important;border-right:1px solid var(--line)!important;padding-top:84px!important}
+  nav.tabs button.on{background:var(--bg2)!important}
+  nav.tabs button:hover{background:#1c1715!important}
+  h1{font-size:64px!important}
+  .party-card h2{font-size:48px!important}
+}
+@media (prefers-reduced-motion:reduce){.logo,.party-card::after,#nowCover{animation:none!important}}
+
+/* ===== La platine (20/12) : vinyle géant à scratcher, mot d'affiche derrière ===== */
+.platine{position:relative;height:clamp(360px,92vw,560px);margin:-8px -16px 18px;overflow:hidden;background:var(--tang);isolation:isolate}
+@media(min-width:1024px){.platine{margin:0 0 22px;border-radius:6px}}
+.platine-word{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-left:4%;font:900 clamp(130px,40vw,330px)/.78 var(--display);text-transform:uppercase;color:var(--black);letter-spacing:-.02em;z-index:0;pointer-events:none}
+.platine-word span:last-child{color:var(--lime);-webkit-text-stroke:3px var(--black)}
+.vinyl{position:absolute;right:-12%;top:50%;width:min(92vw,520px);aspect-ratio:1;margin-top:calc(min(92vw,520px) / -2);border-radius:50%;z-index:1;cursor:grab;touch-action:none;
+  background:radial-gradient(circle,transparent 0 17%,#0e0b0a 17.3% 18.2%,transparent 18.5%),repeating-radial-gradient(circle,#1d1816 0 1.5px,#0e0b0a 1.5px 3.5px);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 0 0 6px #0e0b0a;filter:blur(var(--blur,0px))}
+.vinyl.grab{cursor:grabbing}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.12) 14%,transparent 20% 60%,rgba(255,255,255,.08) 64%,transparent 70%);pointer-events:none}
+.vinyl-label{position:absolute;inset:32%;border-radius:50%;background:var(--lime);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--black);text-align:center;box-shadow:inset 0 0 0 3px var(--black)}
+.vinyl-label b{font:900 clamp(20px,5vw,34px)/1 var(--display);letter-spacing:.02em}
+.vinyl-label i{font:600 11px/1.3 Inter,sans-serif;font-style:normal;margin-top:4px}
+.vinyl-label::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--black)}
+.platine-arm{position:absolute;right:6%;top:6%;width:clamp(120px,30vw,220px);height:10px;background:#d9d3cc;border-radius:5px;transform-origin:100% 50%;transform:rotate(-58deg);z-index:2;box-shadow:0 6px 14px rgba(0,0,0,.35);animation:arm 1.4s .4s cubic-bezier(.16,1,.3,1) both}
+.platine-arm::before{content:"";position:absolute;left:-10px;top:-8px;width:28px;height:26px;background:#2a2320;border-radius:4px}
+.platine-arm::after{content:"";position:absolute;right:-14px;top:-14px;width:38px;height:38px;border-radius:50%;background:#2a2320;box-shadow:inset 0 0 0 8px #d9d3cc}
+@keyframes arm{from{transform:rotate(-95deg)}}
+.platine-hint{position:absolute;left:4%;bottom:12px;margin:0;z-index:2;font:700 13px Inter,sans-serif;color:var(--black)}
+#hello{font-size:clamp(52px,14vw,110px)!important}
+@media(prefers-reduced-motion:reduce){.platine-arm{animation:none}}
+@media(min-width:1024px){#view-home > .platine{grid-column:1/-1;height:460px}.vinyl{right:4%;width:420px;margin-top:-210px}}
+
+/* ===== Accueil testeurs (27/12) : le disque laisse voir l'action dès le premier écran ===== */
+.platine{height:clamp(190px,30svh,300px);margin-bottom:14px}
+@media(max-width:1023px){.platine-word{font-size:clamp(96px,31vw,190px)}.vinyl{width:min(74vw,380px);margin-top:calc(min(74vw,380px) / -2);right:-14%}.platine-arm{width:clamp(80px,20vw,130px);top:9%}#hello{font-size:clamp(34px,10vw,52px);margin:0 0 4px}}
+@media(min-width:1024px){#view-home > .platine{height:300px}#view-home > .lead,#view-home > .vibes,#view-home > .home-games{grid-column:1/-1}.vibes{grid-template-columns:repeat(6,1fr)}#view-home > .party-card{grid-row:auto;grid-column:1/-1}}
+.lead{margin:0 0 4px;font-size:16px;line-height:1.4;opacity:.85}
+#homeVibes{margin:12px 0 10px}
+.vibe{transition:transform .16s cubic-bezier(.23,1,.32,1),opacity .16s}.vibe:active{transform:scale(.97)}.vibe:disabled:not(.loading){opacity:.45}
+.home-games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+.home-games button{min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:4px;font-weight:700;text-align:left}
+.no-sp #engineSeg,.no-sp #engineNote:empty,.no-sp #btSpList,.no-sp #partySp,.no-sp #djNote{display:none!important}
+#spBox summary{font-weight:700;cursor:pointer;padding:6px 0}
+.no-sp .sp-only{display:none}.platine-hint{background:var(--tang);padding:2px 6px;border-radius:3px}
