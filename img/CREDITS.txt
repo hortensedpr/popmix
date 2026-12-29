@@ -1,0 +1,8 @@
+Photos
+- ill, v_il : Soft UI Design System (Creative Tim, MIT)
+- nuit, v_tr : Argon Design System (Creative Tim, MIT)
+- v_nu : Material Kit (Creative Tim, MIT)
+- v_voit : Paper Kit 2, photo Ilya Yakover (Creative Tim, MIT)
+
+Copyright (c) 2017-2024 Creative Tim, licence MIT
+https://opensource.org/license/mit
