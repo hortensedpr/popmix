@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Popmix · ton DJ de poche</title>
 <meta name="description" content="Ton DJ de poche : des mix qui s’enchaînent tout seuls, un blind test et un karaoké. Sans compte.">
-<meta name="theme-color" content="#15110F">
+<meta name="theme-color" content="#120A05">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Popmix">
-<link rel="preload" href="/fonts/bigshoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/fix.css">
 <link rel="stylesheet" href="/ui.css">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/affiche.css">
 <link rel="stylesheet" href="/guide.css">
 <script src="/guide.js" defer></script>
 </head>
@@ -29,16 +30,11 @@
 <main>
   <!-- ACCUEIL -->
   <section class="view active" id="view-home" aria-label="Accueil">
-    <div class="platine" aria-hidden="true">
-      <div class="platine-word"><span>Pop</span><span>mix</span></div>
-      <div class="vinyl" id="vinyl"><div class="vinyl-label"><b>POPMIX</b><i>face A · 33 tours</i></div></div>
-      <div class="platine-arm"></div>
-      <p class="platine-hint">Scratche le disque</p>
-    </div>
+    <div class="affiche affiche-home plein" id="affHome" aria-hidden="true"></div>
     <h1 id="hello">Bonsoir</h1>
     <p class="lead">Touche une ambiance, la musique part. Sans compte, en extraits de 30 secondes mixés par Popmix.</p>
     <div class="vibes" id="homeVibes"></div>
-    <div class="home-games"><button data-goview="blind">Lancer un blind test</button><button data-goview="karaoke">Lancer un karaoké</button></div>
+    <div class="home-games"><button data-goview="blind"><b>Blind test</b><span>Tu lances, la salle crie la réponse</span></button><button data-goview="karaoke"><b>Karaoké</b><span>Prépare la file, passe le micro</span></button></div>
     <div id="spConnectCard" class="connect-card" hidden>
       <div><strong>Branche ton Spotify</strong><p class="muted small">Tes playlists, tes titres likés et tes artistes du moment, joués en entier.</p></div>
       <button class="btn" id="spConnectGo">Connecter</button>
@@ -98,11 +94,6 @@
 
   <!-- EN COURS (mix) -->
   <section class="view" id="view-now" aria-label="En cours">
-    <div class="seg engine" id="engineSeg">
-      <button data-v="sp">Spotify · titres entiers</button><button data-v="dj">Mix DJ · extraits</button>
-    </div>
-    <p class="muted small" id="engineNote"></p>
-
     <div id="mixEmpty" class="empty">
       <h1>Rien ne joue</h1>
       <p class="muted">Lance une playlist depuis l’accueil, ou pop up un premier son : Popmix construit la suite autour.</p>
@@ -110,32 +101,34 @@
     </div>
 
     <div id="mixLive" hidden>
+      <div class="now-scene plein"><div class="affiche affiche-now" id="affNow" aria-hidden="true"></div><canvas id="viz" aria-hidden="true"></canvas></div>
+      <div class="cote">
       <div class="deck">
-        <canvas id="viz" aria-hidden="true"></canvas>
-        <div class="now">
-          <img id="nowCover" alt="">
-          <div class="nowtxt">
-            <p class="eyebrow" id="nowState">En cours</p>
-            <h2 id="nowTitle"></h2>
-            <p class="muted" id="nowArtist"></p>
-            <div class="chips" id="nowChips"></div>
-          </div>
+        <div class="duo">
+          <div class="now"><div class="nowtxt"><img id="nowCover" alt=""><p class="eyebrow" id="nowState">En cours</p><h2 id="nowTitle"></h2><p id="nowArtist"></p></div></div>
+          <div class="bpm"><b id="mBpm">–</b><span>BPM</span></div>
+          <div class="ensuite"><p class="eyebrow">Ensuite</p><strong id="nxTitle"></strong><span id="nxArtist"></span></div>
         </div>
-        <div class="progress"><div id="nowBar"></div></div>
-        <div class="trans-live" id="transLive" hidden></div>
+        <input class="fader" type="range" id="fader" min="0" max="100" value="0" aria-label="Passer au titre suivant" aria-describedby="faderNote">
+        <p class="fader-note" id="faderNote">Glisse jusqu’au bout pour enchaîner.</p>
         <div class="controls">
           <button class="round" id="playBtn" aria-label="Pause"></button>
-          <button class="btn grow" data-pop>Pop up un son</button>
-          <button class="round" id="nextBtn" aria-label="Enchaîner maintenant"></button>
+          <button class="btn" id="nextBtn">Enchaîner</button>
+          <button class="btn" data-pop>Pop up un son</button>
         </div>
+        <div class="trans-live" id="transLive" hidden></div>
+        <div class="progress" style="margin-top:14px"><div id="nowBar"></div></div>
+        <div class="chips" id="nowChips"></div>
       </div>
+      <div class="trans-box" id="transBox"><label class="lbl">Prochaine transition</label><div class="picks" id="djStyle"></div></div>
+      <div class="feedback" id="feedback" hidden></div>
       <div class="rate-row">
         <button class="chip-btn" id="likeBtn" aria-pressed="false">♥ J’aime</button>
         <button class="chip-btn" id="banBtn">✕ J’aime pas, ne plus le passer</button>
       </div>
 
-      <details class="panel dj" id="djPanel" open>
-        <summary>Table DJ</summary>
+      <details class="panel dj" id="djPanel">
+        <summary>Table DJ : tempo, filtre, basses, écho</summary>
         <div class="bpm-row">
           <div><b id="djBpm">–</b><small>BPM en cours</small></div>
           <div><b id="djNextBpm">–</b><small>BPM suivant</small></div>
@@ -155,18 +148,22 @@
             <button class="chip-btn" id="djBeat" aria-pressed="true">Sur la mesure</button>
             <button class="chip-btn" id="djReset">Tout remettre à zéro</button>
           </div>
-          <label class="lbl">Prochaine transition</label>
-          <div class="picks" id="djStyle"></div>
           <label class="lbl" for="djDur">Durée des transitions <output id="djDurOut">8 s</output></label>
           <input type="range" id="djDur" min="1" max="16" step="1" value="8">
         </div>
       </details>
 
-      <div class="feedback" id="feedback" hidden></div>
-
       <div class="qhead"><h3>À suivre</h3><span class="muted small" id="nextTrans"></span></div>
       <ol class="queue" id="queue"></ol>
+      </div>
     </div>
+
+    <div class="seg engine" id="engineSeg">
+      <button data-v="sp">Spotify · titres entiers</button><button data-v="dj">Mix DJ · extraits</button>
+    </div>
+    <p class="muted small" id="engineNote"></p>
+
+
 
     <details class="panel" id="importPanel">
       <summary>Importer une playlist ou mes fichiers</summary>
@@ -183,9 +180,9 @@
   <!-- BLIND TEST -->
   <section class="view" id="view-blind" aria-label="Blind test">
     <div id="btSetup">
-      <p class="eyebrow">Mode animateur · gratuit</p>
+<div class="tete">      <p class="eyebrow">Mode animateur · gratuit</p>
       <h1>Blind test</h1>
-      <p class="muted">Un seul téléphone, une seule personne aux commandes : tu lances l’extrait, la salle crie la réponse, tu révèles.</p>
+      <p class="muted">Un seul téléphone, une seule personne aux commandes : tu lances l’extrait, la salle crie la réponse, tu révèles.</p></div>
       <div class="panel open stack">
         <label class="lbl" for="btSource">Musiques</label>
         <select id="btSource"></select>
@@ -210,9 +207,9 @@
   <!-- KARAOKE -->
   <section class="view" id="view-karaoke" aria-label="Karaoké">
     <div id="kkPick">
-      <p class="eyebrow">Mode animateur · gratuit</p>
+<div class="tete nuit">      <p class="eyebrow">Mode animateur · gratuit</p>
       <h1>Karaoké</h1>
-      <p class="muted">Prépare la file des chansons, puis lance-les une par une.</p>
+      <p class="muted">Prépare la file des chansons, puis lance-les une par une.</p></div>
       <label class="lbl">Le son passe…</label>
       <div class="seg" id="kkWhere"><button data-v="here">Sur ce téléphone</button><button data-v="ext">Sur une autre enceinte</button></div>
       <p class="muted small" id="kkWhereHint"></p>
@@ -333,7 +330,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>
 <script src="/motion.js"></script>
-<script src="/platine.js"></script>
-<script src="/fx-kit.js" data-root="main" data-split="#hello, .party-card h2, .row-h h2, .view > h1" data-reveal=".party-card, .connect-card, .row-h, .sc, .deck, .panel, .choice" data-tilt=".tile, .vibe, .party-card" data-cursor=".tile, .vibe" data-cursor-label="Jouer" data-accent="#FF6B1A"></script>
+<script src="/affiche.js"></script>
+<script src="/fx-kit.js" data-root="main" data-split="#hello, .party-card h2, .row-h h2, .view > h1" data-reveal=".row-h, .sc" data-tilt=".tile, .vibe, .party-card" data-accent="#FF5A00"></script>
 </body>
 </html>

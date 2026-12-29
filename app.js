@@ -1189,7 +1189,7 @@ function syncDjInputs() {
 }
 function renderDjMode() {
   const sp = mix.on ? mix.eng === 'sp' : engine() === 'sp';
-  $('#djNote').hidden = !sp; $('#djCtl').classList.toggle('off', sp);
+  $('#djNote').hidden = !sp; $('#djCtl').classList.toggle('off', sp); $('#transBox').classList.toggle('off', sp);
 }
 function renderDjLive() {
   if (!$('#djBpm') || document.hidden || $('#view-now').offsetParent === null) return;
@@ -1236,7 +1236,6 @@ function renderControls() {
   const playing = mix.on && !mix.paused;
   $('#playBtn').innerHTML = playing ? ICON.pause : ICON.play;
   $('#playBtn').setAttribute('aria-label', playing ? 'Pause' : 'Lecture');
-  $('#nextBtn').innerHTML = ICON.next;
   $('#nowState').textContent = mix.cur ? (mix.paused ? 'En pause' : mix.eng === 'sp' ? 'Sur Spotify' + (spx.devName ? ' · ' + spx.devName : '') : 'En cours') : 'À l’arrêt';
   const m = $('#mini'), t = mix.cur;
   m.hidden = !t;
@@ -1292,7 +1291,7 @@ function drawViz() {
     const w = (cv.width = cv.clientWidth * devicePixelRatio), h = (cv.height = cv.clientHeight * devicePixelRatio);
     analyser.getByteFrequencyData(data);
     const n = 48, bw = w / n;
-    const grad = g.createLinearGradient(0, 0, w, 0); grad.addColorStop(0, '#ff5c7a'); grad.addColorStop(1, '#8b6cff');
+    const grad = g.createLinearGradient(0, 0, w, 0); grad.addColorStop(0, '#FFFFFF'); grad.addColorStop(1, '#FFFFFF');
     g.fillStyle = grad;
     for (let i = 0; i < n; i++) { const v = data[Math.floor((i / n) * data.length * 0.8)] / 255; const bh = v * v * h; g.fillRect(i * bw + 1, h - bh, bw - 2, bh); }
   };
