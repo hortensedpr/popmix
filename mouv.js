@@ -53,7 +53,7 @@ window.Mouv = (() => {
       raf = 0; if (mort) return; if (!host.isConnected) return c.fin();
       if (!vu || document.hidden) { t0 = 0; return; }
       raf = requestAnimationFrame(image);
-      const dt = t0 ? Math.min(.1, (t - t0) / 1000) : .016; t0 = t;
+      const dt = t0 ? Math.max(.001, Math.min(.1, (t - t0) / 1000)) : .016; t0 = t;
       const cib = Math.max(0, Math.min(c.n - 1, brut())), av = c.s;
       c.s += (cib - c.s) * (c.calme ? 1 : 1 - Math.exp(-dt * (o.vif || 7))); if (Math.abs(cib - c.s) < .0004) c.s = cib;
       c.v += (Math.max(-1, Math.min(1, (c.s - av) / dt / 3)) * (c.calme ? 0 : 1) - c.v) * (1 - Math.exp(-dt * 6));
