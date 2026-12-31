@@ -1756,6 +1756,7 @@ function renderHome() {
   document.body.classList.toggle('no-sp', !ok);
   $('#spConnectCard').hidden = ok || !cid;
   $('#homeVibes').innerHTML = VIBES.slice(0, 6).map((v, i) => `<button class="vibe" data-vibe="${i}" style="--c1:${v.c[0]};--c2:${v.c[1]}">${esc(v.label)}</button>`).join('');
+  rubanAccueil();
   $('label[for=plUrl]').textContent = ok ? 'Lien de playlist Deezer ou Spotify' : 'Lien de playlist Deezer';
   $('#pMineWrap').hidden = !ok;
   const arts = SP.topArtists.slice(0, 4).map((a) => a.name);
@@ -1765,6 +1766,20 @@ function renderHome() {
     `<button class="sp-item" data-party="${i}"><span class="phasebar mini">${x.phases.map((ph) => `<i class="lv${ph.level}" style="flex:${ph.share}"></i>`).join('')}</span><strong>${esc(PARTY_TYPES[x.type])} · ${esc(PARTY_STYLES[x.style])}</strong><span class="muted small">${x.minutes / 60} h · ${x.phases.reduce((n, ph) => n + ph.tracks.length, 0)} titres · préparée le ${new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span></button>`).join('') + '</div>' : '';
 }
 
+/* Le ruban de l'accueil : les ambiances ; celui de la soirée : ses titres, dans l'ordre. */
+const EN_AMB = [.45, .85, .7, .6, 1, .9, .3, .55, .65, .75, .35, .6];
+function rubanAccueil() {
+  const el = $('#rubanHome'), h = new Date().getHours(), mot = h < 5 ? 'ce soir' : h < 18 ? 'pop mix' : 'ce soir'; if (el.firstChild) return;
+  Ruban.pose(el, VIBES.map((v, i) => ({ titre: v.label, sous: 'La musique part tout de suite, mixée par Popmix', mot, e: EN_AMB[i], image: () => Ruban.affiche(v, i),
+    boutons: `<button class="btn" data-amb="${i}">Lancer cette ambiance</button><button class="btn g" data-mv="boucle">Suivante</button>` })), 0, 'Les ambiances, à faire glisser');
+}
+function rubanSoiree() {
+  const el = $('#rubanParty'), T = []; let clock = (([a, b]) => a * 60 + b)((party.start || '21:00').split(':').map(Number));
+  const niv = party.phases.map((p) => +p.level || 0), lo = Math.min(...niv), hi = Math.max(...niv);
+  party.phases.forEach((ph, pi) => ph.tracks.forEach((t, ti) => { T.push({ titre: t.title, sous: t.artist, sur: fmtTime(clock) + (t.bpm > 60 ? ` · ${Math.round(t.bpm)} battements par minute` : ''), mot: ph.label, e: hi > lo ? .25 + .75 * (niv[pi] - lo) / (hi - lo) : .6, image: () => Ruban.pochette(t.cover),
+    boutons: `<button class="btn" data-lance="${T.length}">${T.length ? 'Lancer d’ici' : 'Lancer la soirée'}</button><button class="btn g" data-swap="${pi}.${ti}">Remplacer</button>` }); clock += (t.duration || 205) / 60; }));
+  const c = Ruban.A.rubanParty, k = rubanSoiree.id === party.id && c ? Math.min(c.k, T.length - 1) : 0; rubanSoiree.id = party.id; if (T.length) Ruban.pose(el, T, Math.max(0, k), 'Les titres de ta soirée, à faire glisser');
+}
 /* ---------------- Préparer une soirée ---------------- */
 const PARTY_TYPES = { apero: 'Apéro', diner: 'Dîner', dansante: 'Soirée dansante', anniv: 'Anniversaire', afterwork: 'Afterwork', before: 'Before' };
 const PARTY_STYLES = { mix: 'Un peu de tout', pop: 'Pop', rap: 'Rap & R&B', electro: 'Électro & house', retro: 'Années 80-2000', latino: 'Latino & afro', fr: 'Chanson française' };
@@ -2055,7 +2070,7 @@ function renderParty() {
       return row;
     }).join('');
   });
-  $('#partyOut').innerHTML = html;
+  $('#partyOut').innerHTML = html; rubanSoiree();
 }
 function partyText() {
   const [hh, mm] = party.start.split(':').map(Number);
@@ -2183,6 +2198,11 @@ function bind() {
   { const d = new Date(); if (d.getHours() >= 20 || d.getHours() < 4) { const m = Math.ceil((d.getHours() * 60 + d.getMinutes()) / 15) * 15; $('#pStart').value = fmtTime(m).padStart(5, '0'); } }
   $('#pGo').onclick = buildParty;
   $('#partyOut').addEventListener('click', partyClick);
+  $('#rubanParty').addEventListener('click', (e) => { const l = e.target.closest('[data-lance]'); if (l) { ensureCtx(); const T = partyTracks().slice(+l.dataset.lance); return playList(T, PARTY_TYPES[party.type]).then(() => showView('now')); } partyClick(e); });
+  $('#rubanHome').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-amb]'); if (!b || b.disabled) return; ensureCtx(); const v = VIBES[+b.dataset.amb], dit = b.textContent; b.disabled = true; b.textContent = 'Ça arrive…';
+    try { const { tracks } = await fetchSource(v); await playList(tracks, v.label, { shuffle: true }); showView('now'); } catch { toast('La musique n’a pas pu se charger. Réessaie dans un instant.'); } finally { b.disabled = false; b.textContent = dit; }
+  });
   $('#partyBack').onclick = () => { renderHome(); showView('home'); };
   $('#homeRows').addEventListener('click', (e) => { const b = e.target.closest('[data-party]'); if (!b) return; party = store.get('parties', [])[+b.dataset.party]; if (party) { renderParty(); showView('party', true); } });
   $('#spConnectGo').onclick = () => (store.get('spCid', '') ? spLogin() : showView('settings'));

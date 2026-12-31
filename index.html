@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="/ui.css">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/affiche.css">
+<link rel="stylesheet" href="/mouv.css">
+<link rel="stylesheet" href="/ruban.css">
 <link rel="stylesheet" href="/guide.css">
 <script src="/guide.js" defer></script>
 </head>
@@ -31,6 +33,7 @@
   <!-- ACCUEIL -->
   <section class="view active" id="view-home" aria-label="Accueil">
     <div class="affiche affiche-home plein" id="affHome" aria-hidden="true"></div>
+    <div class="plein" id="rubanHome"></div>
     <h1 id="hello">Bonsoir</h1>
     <p class="lead">Touche une ambiance, la musique part. Sans compte, en extraits de 30 secondes mixés par Popmix.</p>
     <div class="vibes" id="homeVibes"></div>
@@ -67,6 +70,7 @@
   <!-- SOIREE -->
   <section class="view" id="view-party" aria-label="Ta soirée">
     <button class="link" id="partyBack">← Accueil</button>
+    <div class="plein" id="rubanParty"></div>
     <div id="partyOut"></div>
   </section>
 
@@ -328,6 +332,8 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/mouv.js"></script>
+<script src="/ruban.js"></script>
 <script src="/app.js"></script>
 <script src="/motion.js"></script>
 <script src="/affiche.js"></script>

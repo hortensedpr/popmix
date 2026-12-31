@@ -1,0 +1,17 @@
+/* Le ruban : la musique défile sur une bande qui ondule avec l'énergie (voir ruban.js). */
+.ruban{--mv-h:calc(100svh - 62px - var(--safe-b));--mv-min:560px;background:var(--black)}
+#affHome,#homeVibes,#view-home>.lead{display:none!important}
+#rubanParty{margin-bottom:26px}
+.rb-mot{position:absolute;left:0;right:0;top:calc(var(--tete) + 14px + var(--safe-t));height:0;text-align:center}
+.rb-mot span{display:inline-block;font:400 100px/.96 var(--display);text-transform:uppercase;white-space:nowrap;color:var(--tang);transform-origin:0 0;position:absolute;left:0;top:0}
+.ruban canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rb-bas{left:var(--pad);right:var(--pad);bottom:20px}
+.ruban .rb-bas h2{font:400 42px/1 var(--display)!important;text-transform:uppercase;margin:0;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#fff}
+.rb-bas p{margin:6px 0 0;font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rb-bas .rb-sur{color:#FF9A5C;font-weight:700;font-size:16px;margin:0 0 8px}
+.rb-bt{display:flex;gap:10px;margin-top:16px}.rb-bt .btn{flex:1;white-space:nowrap;padding:0 16px;font-size:16px}.rb-bt .btn.g{flex:0 1 auto;background:var(--card)!important;color:#fff!important}
+.ruban .btn[disabled]{opacity:.7}
+@media(min-width:900px){.rb-bas{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;bottom:34px}.ruban .rb-bas h2{font-size:64px!important}.rb-bas p{font-size:19px}.rb-bt{margin:0;flex:none}.rb-bt .btn{padding:0 28px}.rb-bas>div:first-child{min-width:0}}
+@media(min-width:1024px){.ruban{--mv-h:calc(100svh - var(--tete))}.rb-mot{top:18px}}
+@media(max-height:700px){.ruban .rb-bas h2{font-size:32px!important}}
+#rubanParty{--mv-h:calc(100svh - 62px - var(--tete) - 46px - var(--safe-b));--mv-min:500px;margin-top:0}#rubanParty .rb-mot{top:8px}
+@media(min-width:1024px){#rubanParty{--mv-h:calc(100svh - var(--tete) - 60px)}}
